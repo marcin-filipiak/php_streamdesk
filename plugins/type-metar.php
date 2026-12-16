@@ -1,11 +1,6 @@
 <?php
 
-function fetchMetar(string $code): string {
-    $url = 'https://metar.vatsim.net/metar.php?id=' . strtoupper($code);
-    $context = stream_context_create(['http' => ['timeout' => 5]]);
-    $result = @file_get_contents($url, false, $context);
-    return $result !== false ? trim($result) : '';
-}
+require_once __DIR__ . '/../model/MetarModel.php';
 
 return [
     'type' => 'metar',
@@ -13,25 +8,18 @@ return [
     'description' => 'Wyświetla komunikat METAR dla lotniska ICAO (np. EPKK).',
     'usage' => 'W polu "location" wpisz kod ICAO lotniska (4 litery).',
     'example' => '{"type":"metar","location":"EPKK"}',
-    'render' => function (array $item, string $category): string {
-        $code = strtoupper(trim($item['location'] ?? $item['url'] ?? ''));
-        $metar = fetchMetar($code);
+    'render' => static function (array $item, string $category): string {
+        $code = MetarModel::normalizeCode($item['location'] ?? $item['url'] ?? '');
+        $metar = $code !== '' ? MetarModel::fetch($code) : '';
+        $hasMetar = $metar !== '';
 
-        if (!$metar || str_starts_with($metar, 'Error')) {
-            return '<div class="p-2 text-center h-100 d-flex flex-column justify-content-center" data-metar-code="' . htmlspecialchars($code) . '">
-                <div class="metar-code h5 mb-1">' . htmlspecialchars($code) . '</div>
-                <div class="text-muted small">Brak danych METAR</div>
-            </div>';
-        }
+        $html = '<div class="p-2 text-center h-100 d-flex flex-column justify-content-center" data-metar-code="' . e($code) . '">';
+        $html .= '<div class="metar-code h5 mb-1">' . e($code !== '' ? $code : '---') . '</div>';
+        $html .= '<div class="metar-raw small font-monospace text-break' . ($hasMetar ? '' : ' d-none') . '">' . e($metar) . '</div>';
+        $html .= '<div class="metar-empty text-muted small' . ($hasMetar ? ' d-none' : '') . '">Brak danych METAR</div>';
+        $html .= '<div class="mt-1"><small class="text-muted metar-time">' . e(date('H:i:s')) . '</small></div>';
+        $html .= '</div>';
 
-        $escapedMetar = htmlspecialchars($metar);
-
-        return '<div class="p-2 text-center h-100 d-flex flex-column justify-content-center" data-metar-code="' . htmlspecialchars($code) . '">
-            <div class="metar-code h5 mb-1">' . htmlspecialchars($code) . '</div>
-            <div class="metar-raw small font-monospace text-break">' . $escapedMetar . '</div>
-            <div class="mt-1">
-                <small class="text-muted metar-time">' . date('H:i:s') . '</small>
-            </div>
-        </div>';
+        return $html;
     },
 ];

@@ -5,22 +5,22 @@
  */
 
 class EditorModel {
+    private string $jsonFile;
 
-    private $jsonFile;
-
-    public function __construct($file) {
+    public function __construct(string $file) {
         $this->jsonFile = $file;
     }
 
-    public function loadJson() {
-        if (!file_exists($this->jsonFile)) {
+    public function loadJson(): string {
+        if (!is_file($this->jsonFile)) {
             return '';
         }
-        return file_get_contents($this->jsonFile);
+
+        $content = file_get_contents($this->jsonFile);
+        return $content === false ? '' : $content;
     }
 
-    public function saveJson($content) {
-        return file_put_contents($this->jsonFile, $content);
+    public function saveJson(string $content): bool {
+        return file_put_contents($this->jsonFile, $content, LOCK_EX) !== false;
     }
 }
-?>

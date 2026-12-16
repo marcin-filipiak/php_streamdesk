@@ -1,29 +1,38 @@
 <?php
 /**
  * StreamDesk – Content Aggregator
- * 
+ *
  * Open source project under MIT License.
  * Author: Marcin Filipiak
- * 
+ *
  * Description: A universal content aggregator that displays images, videos, YouTube videos,
  * and embedded pages in a responsive card grid layout.
  */
- 
+
 class DataModel {
-    private $data = [];
+    private array $data = [];
 
-    public function __construct($jsonFile) {
-        if (file_exists($jsonFile)) {
-            $this->data = json_decode(file_get_contents($jsonFile), true) ?: [];
+    public function __construct(string $jsonFile) {
+        if (!is_file($jsonFile)) {
+            return;
         }
+
+        $content = file_get_contents($jsonFile);
+        if ($content === false) {
+            return;
+        }
+
+        $decoded = json_decode($content, true);
+        $this->data = is_array($decoded) ? $decoded : [];
     }
 
-    public function getLinks() {
-        return $this->data['links'] ?? [];
+    public function getLinks(): array {
+        $links = $this->data['links'] ?? [];
+        return is_array($links) ? $links : [];
     }
 
-    public function getMedia() {
-        return $this->data['media'] ?? [];
+    public function getMedia(): array {
+        $media = $this->data['media'] ?? [];
+        return is_array($media) ? $media : [];
     }
 }
-

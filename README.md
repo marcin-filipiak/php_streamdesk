@@ -29,6 +29,7 @@ streamdesk/
 │     └─ offline-icon.jpg
 ├─ config.php
 ├─ data.json
+├─ helpers.php
 ├─ index.php
 ├─ plugins/
 │  ├─ PluginManager.php
@@ -40,13 +41,15 @@ streamdesk/
 │  └─ type-youtube.php
 ├─ model/
 │  ├─ DataModel.php
-│  └─ EditorModel.php
+│  ├─ EditorModel.php
+│  └─ MetarModel.php
 ├─ controller/
 │  ├─ DashboardController.php
 │  └─ EditorController.php
 └─ view/
    ├─ dashboard.php
-   └─ editor.php
+   ├─ editor.php
+   └─ image.php
 ```
 
 ---
@@ -57,12 +60,12 @@ W pliku `config.php` znajdują się stałe kontrolujące działanie aplikacji:
 
 ```php
 <?php
+require_once __DIR__ . '/helpers.php';
 define('BASE_URL', '/streamdesk');
 define('DEFAULT_OFFLINE', BASE_URL . '/assets/img/offline-icon.jpg');
 define('SITE_TITLE', 'StreamDesk');
 define('NAVBAR_BRAND', 'StreamDesk');
 define('EDITOR_PASSWORD', '12345');
-?>
 ```
 
 ### Zmiana hasła do edytora
